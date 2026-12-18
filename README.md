@@ -1,0 +1,2 @@
+# KejarTarget-Penentu-Urutan-Pengerjaan-Tugas-Kuliah-Berbasis-Rasio-Urgensi-dan-Bobot-SKS
+KejarTarget adalah aplikasi web untuk menentukan prioritas tugas kuliah berdasarkan tenggat, estimasi durasi, dan bobot SKS. Aplikasi mengurutkan tugas berdasarkan urgensi, memberikan status KRITIS, MENDESAK, atau AMAN, serta menyediakan fitur pengelolaan tugas dan ekspor hasil ke TXT. Dibangun menggunakan Node.js, Express, EJS, dan SQLite.
