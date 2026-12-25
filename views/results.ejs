@@ -1,0 +1,113 @@
+<%
+  const nKritis = hasil.filter((t) => t.status === 'KRITIS').length;
+  const nMendesak = hasil.filter((t) => t.status === 'MENDESAK').length;
+  const nAman = hasil.filter((t) => t.status === 'AMAN').length;
+  const utama = hasil.length > 0 ? hasil[0] : null;
+%>
+
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+  <div>
+    <h2 class="fw-bold mb-0">Hasil Urutan Prioritas</h2>
+    <div class="text-muted">Diurutkan dari skor urgensi terkecil (paling mendesak) ke terbesar.</div>
+  </div>
+  <a href="/hasil/export" class="btn btn-success px-4"><i class="bi bi-download me-1"></i>Export Jadwal (.txt)</a>
+</div>
+
+<% if (utama) { %>
+  <div class="kt-focus <%= utama.status === 'AMAN' ? 'aman' : (utama.status === 'MENDESAK' ? 'mendesak' : '') %> mb-4">
+    <div class="d-flex align-items-center gap-3 flex-wrap">
+      <div class="fs-1"><i class="bi bi-rocket-takeoff-fill"></i></div>
+      <div class="flex-grow-1">
+        <span class="tag">KERJAKAN PERTAMA</span>
+        <h3 class="fw-bold mt-2 mb-1"><%= utama.judul %></h3>
+        <div class="opacity-90"><%= utama.namaMatkul %> &middot; <%= utama.sks %> SKS &middot; <%= utama.jenis %></div>
+      </div>
+      <div class="text-end">
+        <div class="small opacity-75">Skor Urgensi</div>
+        <div class="display-6 fw-bold"><%= utama.skor.toFixed(3) %></div>
+      </div>
+    </div>
+  </div>
+<% } %>
+
+<!-- Ringkasan status -->
+<div class="row g-3 mb-4">
+  <div class="col-4">
+    <div class="kt-card kt-stat justify-content-center text-center flex-column gap-0 py-3">
+      <span class="pill pill-danger mb-1">KRITIS</span><div class="angka"><%= nKritis %></div><div class="label">CR &lt; 1</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="kt-card kt-stat justify-content-center text-center flex-column gap-0 py-3">
+      <span class="pill pill-warning mb-1">MENDESAK</span><div class="angka"><%= nMendesak %></div><div class="label">CR 1 - 1,5</div>
+    </div>
+  </div>
+  <div class="col-4">
+    <div class="kt-card kt-stat justify-content-center text-center flex-column gap-0 py-3">
+      <span class="pill pill-success mb-1">AMAN</span><div class="angka"><%= nAman %></div><div class="label">CR &gt; 1,5</div>
+    </div>
+  </div>
+</div>
+
+<div class="kt-card mb-3">
+  <div class="card-header">
+    <i class="bi bi-table text-primary me-2"></i>Tabel Prioritas
+  </div>
+  <div class="table-responsive">
+    <table class="table kt-table align-middle">
+      <thead>
+        <tr>
+          <th class="text-center">Urutan</th>
+          <th>Tugas</th>
+          <th>Jenis</th>
+          <th class="text-center">SKS</th>
+          <th class="text-center">Sisa Hari</th>
+          <th class="text-center">Durasi Efektif</th>
+          <th style="min-width:130px">Critical Ratio</th>
+          <th class="text-center">Skor</th>
+          <th class="text-center">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (hasil.length === 0) { %>
+          <tr>
+            <td colspan="9" class="text-center text-muted py-4">
+              <i class="bi bi-inbox fs-3 d-block mb-1"></i>
+              Belum ada tugas. <a href="/tugas/tambah">Tambah tugas sekarang</a>.
+            </td>
+          </tr>
+        <% } %>
+        <% hasil.forEach((t, i) => { %>
+          <tr class="row-<%= t.warna %>">
+            <td><div class="rank <%= i < 3 ? 'rank-' + (i + 1) : '' %>"><%= i + 1 %></div></td>
+            <td>
+              <div class="fw-semibold"><%= t.judul %></div>
+              <small class="text-muted"><%= t.namaMatkul %></small>
+            </td>
+            <td><span class="jenis jenis-<%= t.jenis %>"><%= t.jenis %></span></td>
+            <td class="text-center"><%= t.sks %></td>
+            <td class="text-center"><%= t.sisaHari %></td>
+            <td class="text-center">
+              <%= t.durasiEfektif.toFixed(2) %>
+              <% if (t.jenis === 'Kelompok') { %><small class="text-muted d-block">(+20%)</small><% } %>
+            </td>
+            <td>
+              <div class="fw-semibold small mb-1"><%= t.cr.toFixed(2) %></div>
+              <div class="cr-bar"><span class="bar-<%= t.warna %>" style="width: <%= Math.min(t.cr / 2, 1) * 100 %>%"></span></div>
+            </td>
+            <td class="text-center fw-bold"><%= t.skor.toFixed(3) %></td>
+            <td class="text-center"><span class="pill pill-<%= t.warna %>"><%= t.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="kt-card">
+  <div class="card-body small text-muted">
+    <i class="bi bi-info-circle me-1 text-primary"></i>
+    <strong>Rumus:</strong> <code>CR = sisaHari / durasi</code> &middot; <code>Skor = CR / SKS</code>.
+    Tugas kelompok memakai durasi +20% sebagai faktor koordinasi tim. Semakin kecil skor, semakin mendesak.
+  </div>
+</div>

@@ -1,0 +1,155 @@
+<%
+  const palet = ['#6366f1', '#ec4899', '#14b8a6', '#f59e0b', '#8b5cf6', '#0ea5e9', '#ef4444'];
+  const jumlahMendesak = daftarTugas.filter((t) => t.status === 'MENDESAK').length;
+  const jumlahAman = daftarTugas.filter((t) => t.status === 'AMAN').length;
+%>
+
+<!-- Hero -->
+<section class="kt-hero mb-4">
+  <div class="position-relative" style="z-index:1">
+    <span class="badge rounded-pill text-bg-light mb-2"><i class="bi bi-stars"></i> Prioritas otomatis</span>
+    <h1 class="mb-2">Kejar target, tanpa bingung mulai dari mana.</h1>
+    <p class="mb-3 opacity-75 col-lg-8 px-0">
+      KejarTarget mengurutkan tugas kuliahmu berdasarkan <strong>Critical Ratio</strong> dan <strong>bobot SKS</strong>,
+      supaya kamu tahu persis tugas mana yang harus dikerjakan lebih dulu.
+    </p>
+    <a href="/hasil" class="btn btn-light me-2"><i class="bi bi-list-ol me-1"></i>Lihat Urutan Prioritas</a>
+    <a href="/tugas/tambah" class="btn btn-outline-light"><i class="bi bi-plus-lg me-1"></i>Tambah Tugas</a>
+  </div>
+</section>
+
+<% if (error) { %>
+  <div class="alert alert-danger border-0 shadow-sm alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% } %>
+<% if (sukses) { %>
+  <div class="alert alert-success border-0 shadow-sm alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i><%= sukses %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% } %>
+
+<!-- Statistik -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="kt-card kt-stat">
+      <div class="icon bg-soft-primary"><i class="bi bi-journal-bookmark-fill"></i></div>
+      <div><div class="angka"><%= daftarMatkul.length %></div><div class="label">Mata Kuliah</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kt-card kt-stat">
+      <div class="icon bg-soft-danger"><i class="bi bi-fire"></i></div>
+      <div><div class="angka"><%= jumlahKritis %></div><div class="label">Tugas Kritis</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kt-card kt-stat">
+      <div class="icon bg-soft-warning"><i class="bi bi-hourglass-split"></i></div>
+      <div><div class="angka"><%= jumlahMendesak %></div><div class="label">Tugas Mendesak</div></div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="kt-card kt-stat">
+      <div class="icon bg-soft-success"><i class="bi bi-shield-check"></i></div>
+      <div><div class="angka"><%= jumlahAman %></div><div class="label">Tugas Aman</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Daftar Mata Kuliah -->
+  <div class="col-lg-7">
+    <div class="kt-card h-100">
+      <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-journal-text text-primary me-2"></i>Daftar Mata Kuliah</span>
+        <span class="badge text-bg-light"><%= daftarMatkul.length %> matkul</span>
+      </div>
+      <% if (daftarMatkul.length === 0) { %>
+        <div class="text-center text-muted py-4">Belum ada mata kuliah.</div>
+      <% } %>
+      <% daftarMatkul.forEach((m, i) => { %>
+        <div class="matkul-item">
+          <div class="matkul-avatar" style="background: <%= palet[i % palet.length] %>"><%= m.namaMatkul.charAt(0).toUpperCase() %></div>
+          <div class="flex-grow-1">
+            <div class="fw-semibold"><%= m.namaMatkul %></div>
+            <small class="text-muted"><%= m.Tugas.length %> tugas tercatat</small>
+          </div>
+          <span class="badge rounded-pill text-bg-primary"><%= m.sks %> SKS</span>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Form tambah mata kuliah cepat -->
+  <div class="col-lg-5">
+    <div class="kt-card h-100">
+      <div class="card-header"><i class="bi bi-lightning-charge-fill text-warning me-2"></i>Tambah Mata Kuliah Cepat</div>
+      <div class="card-body">
+        <form action="/matkul" method="POST">
+          <div class="mb-3">
+            <label for="namaMatkul" class="form-label fw-semibold small">Nama Mata Kuliah</label>
+            <input type="text" class="form-control" id="namaMatkul" name="namaMatkul" placeholder="Contoh: Kecerdasan Buatan" required>
+          </div>
+          <div class="mb-3">
+            <label for="sks" class="form-label fw-semibold small">Bobot SKS</label>
+            <input type="number" class="form-control" id="sks" name="sks" min="1" max="6" value="3" required>
+          </div>
+          <button type="submit" class="btn btn-kt w-100"><i class="bi bi-save me-1"></i>Simpan Mata Kuliah</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabel Tugas -->
+<div class="kt-card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span><i class="bi bi-card-checklist text-primary me-2"></i>Daftar Tugas</span>
+    <a href="/tugas/tambah" class="btn btn-sm btn-kt"><i class="bi bi-plus-lg"></i> Tambah Tugas</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table kt-table align-middle">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Tugas</th>
+          <th>Jenis</th>
+          <th class="text-center">Sisa Hari</th>
+          <th class="text-center">Durasi</th>
+          <th class="text-center">Status</th>
+          <th class="text-center">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (daftarTugas.length === 0) { %>
+          <tr><td colspan="7" class="text-center text-muted py-4">
+            <i class="bi bi-inbox fs-3 d-block mb-1"></i>Belum ada tugas. Klik "Tambah Tugas" untuk memulai.
+          </td></tr>
+        <% } %>
+        <% daftarTugas.forEach((t, i) => { %>
+          <tr class="row-<%= t.warna %>">
+            <td class="text-muted"><%= i + 1 %></td>
+            <td>
+              <div class="fw-semibold"><%= t.judul %></div>
+              <small class="text-muted"><%= t.namaMatkul %> &middot; <%= t.sks %> SKS</small>
+            </td>
+            <td><span class="jenis jenis-<%= t.jenis %>"><%= t.jenis %></span></td>
+            <td class="text-center"><%= t.sisaHari %> hari</td>
+            <td class="text-center"><%= t.durasi %> hari</td>
+            <td class="text-center"><span class="pill pill-<%= t.warna %>"><%= t.status %></span></td>
+            <td class="text-center text-nowrap">
+              <a href="/tugas/<%= t.id %>/edit" class="btn btn-sm btn-outline-primary" title="Edit"><i class="bi bi-pencil-square"></i></a>
+              <form action="/tugas/<%= t.id %>/hapus" method="POST" class="d-inline"
+                    onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus"><i class="bi bi-trash3"></i></button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
